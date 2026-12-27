@@ -34,11 +34,107 @@ h2{font-size:19px;margin:0 0 12px;color:#174b3a}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:#eaf2ec;border-radius:10px;padding:12px;text-align:center}
 .stat b{display:block;font-size:22px;color:#174b3a}
-@media(max-width:480px){.grid{grid-template-columns:1fr}}
+
+/* Welcome Screen */
+.welcome{
+position:fixed;inset:0;z-index:9999;
+overflow-y:auto;background:linear-gradient(145deg,#e6f1e9,#f8faf8);
+padding:18px 13px;
+}
+.welcome-card{
+max-width:540px;margin:8px auto 25px;
+background:white;padding:22px 17px;
+border-radius:20px;text-align:center;
+box-shadow:0 5px 25px #174b3a20;
+border:1px solid #dce9e1;
+}
+.bismillah{font-size:25px;color:#174b3a;font-weight:bold;margin:8px 0 20px}
+.profile{
+width:125px;height:125px;object-fit:cover;
+border-radius:50%;border:5px solid #174b3a;
+box-shadow:0 3px 12px #174b3a30;
+}
+.brand{font-size:26px;color:#174b3a;font-weight:bold;margin:10px 0 3px}
+.brand-sub{color:#66786c;margin:0 0 18px}
+.question{
+background:#eaf2ec;padding:14px;border-radius:12px;
+color:#174b3a;font-size:19px;font-weight:bold;
+margin:18px 0 10px;
+}
+.welcome-buttons{display:flex;justify-content:center;gap:10px}
+.welcome-buttons button{min-width:90px;font-size:16px}
+.durood-title{color:#174b3a;margin:20px 0 10px}
+.durood{
+font-size:21px;line-height:2.2;text-align:center;
+color:#174b3a;background:#f5f8f5;
+padding:16px;border-radius:12px;
+}
+.welcome-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0}
+.welcome-links a{
+display:inline-block;text-decoration:none;
+padding:12px 17px;border-radius:9px;
+background:#174b3a;color:white;font-weight:bold;
+}
+.welcome-links .youtube{background:#bd2020}
+.developer{
+border-top:1px solid #e0e8e2;padding-top:14px;
+color:#52675a;font-size:14px;line-height:1.8;
+}
+.enter-btn{width:100%;font-size:17px;padding:14px;margin-top:12px}
+@media(max-width:480px){
+.grid{grid-template-columns:1fr}
+.durood{font-size:19px}
+.brand{font-size:23px}
+}
 </style>
 </head>
 
 <body>
+
+<!-- WELCOME SCREEN -->
+<div class="welcome" id="welcome">
+<div class="welcome-card">
+
+<div class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+
+<img class="profile" src="babar-profile.png" alt="Babar Nazeer"
+onerror="this.style.display='none'">
+
+<div class="brand">BABAR MOBILE</div>
+<p class="brand-sub">آپ کی خدمت، ہمارا فخر!</p>
+
+<div class="question">کیا آپ نے آج درود شریف پڑھا؟</div>
+
+<div class="welcome-buttons">
+<button onclick="duroodAnswer('ماشاءاللہ! اللہ تعالیٰ قبول فرمائے۔')">جی ہاں</button>
+<button class="secondary" onclick="duroodAnswer('آئیے ابھی درود شریف پڑھتے ہیں۔')">ابھی نہیں</button>
+</div>
+
+<p id="answerMessage" style="color:#174b3a;font-weight:bold"></p>
+
+<h2 class="durood-title">درودِ ابراہیمی</h2>
+
+<div class="durood">
+اللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَّعَلٰى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلٰى إِبْرَاهِيمَ وَعَلٰى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ۔<br><br>
+
+اللّٰهُمَّ بَارِكْ عَلٰى مُحَمَّدٍ وَّعَلٰى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلٰى إِبْرَاهِيمَ وَعَلٰى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ۔
+</div>
+
+<div class="welcome-links">
+<a href="https://wa.me/923056673257">WhatsApp رابطہ</a>
+<a class="youtube" href="https://youtube.com/@technicalmundda595?si=I24suXpYoJpYPYhq">YouTube چینل</a>
+</div>
+
+<div class="developer">
+<b>App Developer: Babar Nazeer</b><br>
+BABAR MOBILE
+</div>
+
+<button class="enter-btn" onclick="openApp()">پنجاب ٹیلر ایپ کھولیں</button>
+
+</div>
+</div>
+
 <header>
 <h1>🧵 PUNJAB TAILOR</h1>
 <p>درزی کا مکمل حساب، ناپ اور آرڈر — آپ کے اپنے موبائل میں</p>
@@ -201,9 +297,19 @@ Backup Restore
 const $=id=>document.getElementById(id);
 const KEY='punjab_tailor_v1';
 
+function openApp(){
+$('welcome').style.display='none';
+}
+
+function duroodAnswer(message){
+$('answerMessage').textContent=message;
+}
+
+const savedData=localStorage.getItem(KEY);
 let db;
 try{
-db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"orders":[]}');
+db=JSON.parse(savedData||'{"customers":[],"orders":[]}');
+if(!Array.isArray(db.customers)||!Array.isArray(db.orders))throw Error();
 }catch(e){
 db={customers:[],orders:[]};
 }
@@ -310,8 +416,8 @@ db.customers.map(c=>
 $('customerList').innerHTML=db.customers.map(c=>`
 <div class="item">
 <b>#${c.serial} — ${esc(c.name)}</b>
-<div class="muted">${esc(c.phone||'')} | ${c.gender} | ${c.type}</div>
-<div>${Object.entries(c.measure||{}).map(([k,v])=>esc(k)+': '+esc(v)+' '+c.unit).join('، ')}</div>
+<div class="muted">${esc(c.phone||'')} | ${esc(c.gender)} | ${esc(c.type)}</div>
+<div>${Object.entries(c.measure||{}).map(([k,v])=>esc(k)+': '+esc(v)+' '+esc(c.unit)).join('، ')}</div>
 <div class="muted">${esc(c.notes||'')}</div>
 <div class="actions">
 <button class="secondary" onclick="printCustomer(${c.id})">ناپ پرنٹ</button>
@@ -324,7 +430,7 @@ let c=db.customers.find(x=>x.id===o.customerId);
 return `
 <div class="item">
 <b>آرڈر #${o.serial} — ${esc(c?.name||'نامعلوم')}</b>
-<div class="muted">${esc(o.fabric||'')} | تعداد: ${o.qty} | ${o.status}</div>
+<div class="muted">${esc(o.fabric||'')} | تعداد: ${o.qty} | ${esc(o.status)}</div>
 <div>کل: ${o.total} | ایڈوانس: ${o.advance} | بقایا: ${Math.max(0,o.total-o.advance)}</div>
 <div class="muted">ڈیلیوری: ${o.deliveryDate||'درج نہیں'}</div>
 <div class="actions">
@@ -369,9 +475,9 @@ w.document.write(`
 <body style="font-family:Arial;padding:20px">
 <h2>PUNJAB TAILOR</h2>
 <h3>${esc(c.name)} — سیریل نمبر ${c.serial}</h3>
-<p>${c.gender} | ${c.type} | ${c.unit}</p>
+<p>${esc(c.gender)} | ${esc(c.type)} | ${esc(c.unit)}</p>
 <table border="1" cellpadding="8" cellspacing="0">
-${Object.entries(c.measure||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)} ${c.unit}</td></tr>`).join('')}
+${Object.entries(c.measure||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)} ${esc(c.unit)}</td></tr>`).join('')}
 </table>
 <p>${esc(c.notes)}</p>
 <script>window.onload=function(){window.print()}<\/script>
