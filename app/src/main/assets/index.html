@@ -1,533 +1,91 @@
 
-<!DOCTYPE html>
-<html lang="ur" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#174b3a">
-<title>PUNJAB TAILOR</title>
+package com.punjabtailor.app;
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f6f4;color:#17231d;font-family:Arial,sans-serif}
-header{background:#174b3a;color:white;padding:18px;border-radius:0 0 18px 18px}
-header h1{margin:0;font-size:24px}
-header p{margin:7px 0 0;color:#d8eee2}
-.wrap{padding:14px;max-width:850px;margin:auto}
-.tabs{display:flex;gap:7px;overflow-x:auto;margin:12px 0}
-button{border:0;border-radius:9px;padding:11px 14px;background:#174b3a;color:white;font-weight:bold;cursor:pointer}
-.tabs button{background:#dce9e1;color:#174b3a;white-space:nowrap}
-.tabs button.active{background:#174b3a;color:white}
-.panel{background:white;padding:15px;border-radius:14px;margin-bottom:13px;box-shadow:0 2px 12px #173d2510}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label{font-size:14px;color:#40564a;display:block}
-input,select,textarea{width:100%;padding:11px;border:1px solid #ccd9d0;border-radius:9px;margin-top:5px;font:inherit;background:white}
-textarea{min-height:70px}
-h2{font-size:19px;margin:0 0 12px;color:#174b3a}
-.full{grid-column:1/-1}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.secondary{background:#e6eee8;color:#174b3a}
-.danger{background:#a83232}
-.item{border:1px solid #e0e8e2;padding:12px;border-radius:10px;margin:8px 0}
-.muted{color:#6c7d72;font-size:13px}
-.hidden{display:none}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:#eaf2ec;border-radius:10px;padding:12px;text-align:center}
-.stat b{display:block;font-size:22px;color:#174b3a}
+import android.app.Activity;
+import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.WebView;
+import android.webkit.WebSettings;
+import android.webkit.WebChromeClient;
+import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.widget.Toast;
 
-/* Welcome Screen */
-.welcome{
-position:fixed;inset:0;z-index:9999;
-overflow-y:auto;background:linear-gradient(145deg,#e6f1e9,#f8faf8);
-padding:18px 13px;
+public class MainActivity extends Activity {
+
+    WebView w;
+
+    @Override
+    public void onCreate(Bundle b) {
+        super.onCreate(b);
+
+        w = new WebView(this);
+        setContentView(w);
+
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
+        s.setSupportMultipleWindows(true);
+
+        w.setWebChromeClient(new WebChromeClient());
+
+        w.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view, WebResourceRequest request) {
+
+                return handleLink(request.getUrl().toString());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view, String url) {
+
+                return handleLink(url);
+            }
+        });
+
+        w.loadUrl("file:///android_asset/index.html");
+    }
+
+    private boolean handleLink(String url) {
+
+        if (url.startsWith("https://") ||
+            url.startsWith("http://")) {
+
+            try {
+                Intent intent = new Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse(url)
+                );
+
+                startActivity(intent);
+                return true;
+
+            } catch (Exception e) {
+                Toast.makeText(
+                    this,
+                    "Link open nahi ho saka",
+                    Toast.LENGTH_LONG
+                ).show();
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (w != null && w.canGoBack()) {
+            w.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
 }
-.welcome-card{
-max-width:540px;margin:8px auto 25px;
-background:white;padding:22px 17px;
-border-radius:20px;text-align:center;
-box-shadow:0 5px 25px #174b3a20;
-border:1px solid #dce9e1;
-}
-.bismillah{font-size:25px;color:#174b3a;font-weight:bold;margin:8px 0 20px}
-.profile{
-width:125px;height:125px;object-fit:cover;
-border-radius:50%;border:5px solid #174b3a;
-box-shadow:0 3px 12px #174b3a30;
-}
-.brand{font-size:26px;color:#174b3a;font-weight:bold;margin:10px 0 3px}
-.brand-sub{color:#66786c;margin:0 0 18px}
-.question{
-background:#eaf2ec;padding:14px;border-radius:12px;
-color:#174b3a;font-size:19px;font-weight:bold;
-margin:18px 0 10px;
-}
-.welcome-buttons{display:flex;justify-content:center;gap:10px}
-.welcome-buttons button{min-width:90px;font-size:16px}
-.durood-title{color:#174b3a;margin:20px 0 10px}
-.durood{
-font-size:21px;line-height:2.2;text-align:center;
-color:#174b3a;background:#f5f8f5;
-padding:16px;border-radius:12px;
-}
-.welcome-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0}
-.welcome-links a{
-display:inline-block;text-decoration:none;
-padding:12px 17px;border-radius:9px;
-background:#174b3a;color:white;font-weight:bold;
-}
-.welcome-links .youtube{background:#bd2020}
-.developer{
-border-top:1px solid #e0e8e2;padding-top:14px;
-color:#52675a;font-size:14px;line-height:1.8;
-}
-.enter-btn{width:100%;font-size:17px;padding:14px;margin-top:12px}
-@media(max-width:480px){
-.grid{grid-template-columns:1fr}
-.durood{font-size:19px}
-.brand{font-size:23px}
-}
-</style>
-</head>
-
-<body>
-
-<!-- WELCOME SCREEN -->
-<div class="welcome" id="welcome">
-<div class="welcome-card">
-
-<div class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
-
-<img class="profile" src="babar-profile.png" alt="Babar Nazeer"
-onerror="this.style.display='none'">
-
-<div class="brand">BABAR MOBILE</div>
-<p class="brand-sub">آپ کی خدمت، ہمارا فخر!</p>
-
-<div class="question">کیا آپ نے آج درود شریف پڑھا؟</div>
-
-<div class="welcome-buttons">
-<button onclick="duroodAnswer('ماشاءاللہ! اللہ تعالیٰ قبول فرمائے۔')">جی ہاں</button>
-<button class="secondary" onclick="duroodAnswer('آئیے ابھی درود شریف پڑھتے ہیں۔')">ابھی نہیں</button>
-</div>
-
-<p id="answerMessage" style="color:#174b3a;font-weight:bold"></p>
-
-<h2 class="durood-title">درودِ ابراہیمی</h2>
-
-<div class="durood">
-اللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَّعَلٰى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلٰى إِبْرَاهِيمَ وَعَلٰى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ۔<br><br>
-
-اللّٰهُمَّ بَارِكْ عَلٰى مُحَمَّدٍ وَّعَلٰى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلٰى إِبْرَاهِيمَ وَعَلٰى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ۔
-</div>
-
-<div class="welcome-links">
-<a href="https://wa.me/923056673257">WhatsApp رابطہ</a>
-<a class="youtube" href="https://youtube.com/@technicalmundda595?si=I24suXpYoJpYPYhq">YouTube چینل</a>
-</div>
-
-<div class="developer">
-<b>App Developer: Babar Nazeer</b><br>
-BABAR MOBILE
-</div>
-
-<button class="enter-btn" onclick="openApp()">پنجاب ٹیلر ایپ کھولیں</button>
-
-</div>
-</div>
-
-<header>
-<h1>🧵 PUNJAB TAILOR</h1>
-<p>درزی کا مکمل حساب، ناپ اور آرڈر — آپ کے اپنے موبائل میں</p>
-</header>
-
-<div class="wrap">
-
-<div class="stats">
-<div class="stat"><b id="cCount">0</b>کسٹمر</div>
-<div class="stat"><b id="oCount">0</b>آرڈر</div>
-<div class="stat"><b id="dueCount">0</b>بقایا آرڈر</div>
-</div>
-
-<div class="tabs">
-<button class="active" data-tab="customer">نیا کسٹمر / ناپ</button>
-<button data-tab="orders">آرڈرز</button>
-<button data-tab="customers">کسٹمر ریکارڈ</button>
-<button data-tab="backup">بیک اپ</button>
-</div>
-
-<section id="customer" class="panel">
-<h2>کسٹمر اور ناپ درج کریں</h2>
-
-<form id="customerForm">
-<div class="grid">
-
-<label>کسٹمر کا نام
-<input id="name" required>
-</label>
-
-<label>موبائل نمبر
-<input id="phone" inputmode="tel">
-</label>
-
-<label>پتہ
-<input id="address">
-</label>
-
-<label>درزی کی قسم
-<select id="gender">
-<option>مردانہ</option>
-<option>زنانہ</option>
-</select>
-</label>
-
-<label>ناپ کی قسم
-<select id="measureType">
-<option>مردانہ سوٹ</option>
-<option>شلوار قمیض</option>
-<option>کوٹ / ویسٹ کوٹ</option>
-<option>زنانہ سوٹ</option>
-<option>قمیض / فراک</option>
-<option>ٹراؤزر</option>
-<option>دیگر</option>
-</select>
-</label>
-
-<label>ناپ کی اکائی
-<select id="unit">
-<option>انچ</option>
-<option>سینٹی میٹر</option>
-</select>
-</label>
-
-<div class="full"><b>کسٹمر کے ناپ</b></div>
-<div id="measureFields" class="full grid"></div>
-
-<label class="full">اضافی ہدایات
-<textarea id="notes" placeholder="ڈیزائن، کالر، کف، جیب وغیرہ"></textarea>
-</label>
-
-</div>
-
-<div class="actions">
-<button type="submit">کسٹمر محفوظ کریں</button>
-<button type="reset" class="secondary">صاف کریں</button>
-</div>
-</form>
-</section>
-
-<section id="orders" class="panel hidden">
-<h2>نیا سلائی آرڈر</h2>
-
-<form id="orderForm">
-<div class="grid">
-
-<label class="full">کسٹمر منتخب کریں
-<select id="orderCustomer" required></select>
-</label>
-
-<label>کپڑے / برانڈ
-<input id="fabric" placeholder="مثلاً J.، Gul Ahmed">
-</label>
-
-<label>سوٹ کی تعداد
-<input id="qty" type="number" min="1" value="1">
-</label>
-
-<label>کل قیمت
-<input id="total" type="number" min="0" value="0">
-</label>
-
-<label>ایڈوانس
-<input id="advance" type="number" min="0" value="0">
-</label>
-
-<label>آرڈر کی تاریخ
-<input id="orderDate" type="date">
-</label>
-
-<label>ڈیلیوری کی تاریخ
-<input id="deliveryDate" type="date">
-</label>
-
-<label>حالت
-<select id="status">
-<option>نیا آرڈر</option>
-<option>کام جاری</option>
-<option>تیار</option>
-<option>ڈیلیور ہوگیا</option>
-</select>
-</label>
-
-<label class="full">آرڈر نوٹ
-<textarea id="orderNotes"></textarea>
-</label>
-
-</div>
-<div class="actions">
-<button type="submit">آرڈر محفوظ کریں</button>
-</div>
-</form>
-
-<div id="orderList"></div>
-</section>
-
-<section id="customers" class="panel hidden">
-<h2>کسٹمر ریکارڈ</h2>
-<input id="search" placeholder="نام یا موبائل سے تلاش کریں">
-<div id="customerList"></div>
-</section>
-
-<section id="backup" class="panel hidden">
-<h2>ڈیٹا بیک اپ</h2>
-<p>تمام کسٹمر، ناپ اور آرڈر کا بیک اپ محفوظ کریں۔</p>
-
-<div class="actions">
-<button id="exportBtn">Backup ڈاؤنلوڈ کریں</button>
-<label class="secondary" style="padding:11px;border-radius:9px">
-Backup Restore
-<input id="importFile" type="file" accept=".json,application/json">
-</label>
-</div>
-<p class="muted">بیک اپ فائل محفوظ جگہ پر رکھیں۔</p>
-</section>
-
-</div>
-
-<script>
-const $=id=>document.getElementById(id);
-const KEY='punjab_tailor_v1';
-
-function openApp(){
-$('welcome').style.display='none';
-}
-
-function duroodAnswer(message){
-$('answerMessage').textContent=message;
-}
-
-const savedData=localStorage.getItem(KEY);
-let db;
-try{
-db=JSON.parse(savedData||'{"customers":[],"orders":[]}');
-if(!Array.isArray(db.customers)||!Array.isArray(db.orders))throw Error();
-}catch(e){
-db={customers:[],orders:[]};
-}
-
-const fields=['لمبائی','چھاتی','کمر','پیٹ','کندھا','آستین','بازو','گلا','تیرا','شلوار لمبائی','پائنچہ','ران','چاک','دامن'];
-
-function esc(s){
-return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function makeFields(){
-$('measureFields').innerHTML=fields.map(f=>`
-<label>${f}
-<input data-measure="${f}" inputmode="decimal" placeholder="ناپ">
-</label>`).join('');
-}
-
-function save(){
-localStorage.setItem(KEY,JSON.stringify(db));
-render();
-}
-
-makeFields();
-
-document.querySelectorAll('.tabs button').forEach(b=>{
-b.onclick=()=>{
-document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));
-document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));
-render();
-};
-});
-
-$('customerForm').onsubmit=e=>{
-e.preventDefault();
-
-let m={};
-document.querySelectorAll('[data-measure]').forEach(x=>{
-if(x.value.trim())m[x.dataset.measure]=x.value.trim();
-});
-
-let c={
-id:Date.now(),
-serial:db.customers.length+1,
-name:$('name').value.trim(),
-phone:$('phone').value,
-address:$('address').value,
-gender:$('gender').value,
-type:$('measureType').value,
-unit:$('unit').value,
-measure:m,
-notes:$('notes').value
-};
-
-db.customers.push(c);
-save();
-e.target.reset();
-alert('کسٹمر محفوظ ہوگیا۔ سیریل نمبر: '+c.serial);
-};
-
-$('orderForm').onsubmit=e=>{
-e.preventDefault();
-
-let c=db.customers.find(x=>x.id==$('orderCustomer').value);
-if(!c){
-alert('پہلے کسٹمر محفوظ کریں');
-return;
-}
-
-let o={
-id:Date.now(),
-serial:db.orders.length+1,
-customerId:c.id,
-fabric:$('fabric').value,
-qty:+$('qty').value,
-total:+$('total').value,
-advance:+$('advance').value,
-orderDate:$('orderDate').value,
-deliveryDate:$('deliveryDate').value,
-status:$('status').value,
-notes:$('orderNotes').value
-};
-
-db.orders.push(o);
-save();
-e.target.reset();
-alert('آرڈر محفوظ ہوگیا۔ نمبر: '+o.serial);
-};
-
-function render(){
-
-$('cCount').textContent=db.customers.length;
-$('oCount').textContent=db.orders.length;
-
-$('dueCount').textContent=db.orders.filter(o=>
-o.total>o.advance&&o.status!=='ڈیلیور ہوگیا'
-).length;
-
-$('orderCustomer').innerHTML=
-'<option value="">کسٹمر منتخب کریں</option>'+
-db.customers.map(c=>
-`<option value="${c.id}">${c.serial}. ${esc(c.name)} (${esc(c.phone||'')})</option>`
-).join('');
-
-$('customerList').innerHTML=db.customers.map(c=>`
-<div class="item">
-<b>#${c.serial} — ${esc(c.name)}</b>
-<div class="muted">${esc(c.phone||'')} | ${esc(c.gender)} | ${esc(c.type)}</div>
-<div>${Object.entries(c.measure||{}).map(([k,v])=>esc(k)+': '+esc(v)+' '+esc(c.unit)).join('، ')}</div>
-<div class="muted">${esc(c.notes||'')}</div>
-<div class="actions">
-<button class="secondary" onclick="printCustomer(${c.id})">ناپ پرنٹ</button>
-<button class="danger" onclick="delCustomer(${c.id})">حذف</button>
-</div>
-</div>`).join('')||'<p class="muted">ابھی کوئی کسٹمر محفوظ نہیں۔</p>';
-
-$('orderList').innerHTML=db.orders.slice().reverse().map(o=>{
-let c=db.customers.find(x=>x.id===o.customerId);
-return `
-<div class="item">
-<b>آرڈر #${o.serial} — ${esc(c?.name||'نامعلوم')}</b>
-<div class="muted">${esc(o.fabric||'')} | تعداد: ${o.qty} | ${esc(o.status)}</div>
-<div>کل: ${o.total} | ایڈوانس: ${o.advance} | بقایا: ${Math.max(0,o.total-o.advance)}</div>
-<div class="muted">ڈیلیوری: ${o.deliveryDate||'درج نہیں'}</div>
-<div class="actions">
-<button class="danger" onclick="delOrder(${o.id})">حذف</button>
-</div>
-</div>`;
-}).join('')||'<p class="muted">ابھی کوئی آرڈر نہیں۔</p>';
-}
-
-window.delCustomer=id=>{
-if(db.orders.some(o=>o.customerId===id)){
-alert('اس کسٹمر کے آرڈرز موجود ہیں؛ پہلے آرڈرز حذف کریں۔');
-return;
-}
-if(confirm('کسٹمر حذف کریں؟')){
-db.customers=db.customers.filter(c=>c.id!==id);
-save();
-}
-};
-
-window.delOrder=id=>{
-if(confirm('آرڈر حذف کریں؟')){
-db.orders=db.orders.filter(o=>o.id!==id);
-save();
-}
-};
-
-window.printCustomer=id=>{
-let c=db.customers.find(x=>x.id===id);
-if(!c)return;
-
-let w=window.open('','_blank');
-if(!w){
-alert('پرنٹ ونڈو نہیں کھل سکی۔');
-return;
-}
-
-w.document.write(`
-<html dir="rtl">
-<meta charset="utf-8">
-<title>Punjab Tailor</title>
-<body style="font-family:Arial;padding:20px">
-<h2>PUNJAB TAILOR</h2>
-<h3>${esc(c.name)} — سیریل نمبر ${c.serial}</h3>
-<p>${esc(c.gender)} | ${esc(c.type)} | ${esc(c.unit)}</p>
-<table border="1" cellpadding="8" cellspacing="0">
-${Object.entries(c.measure||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)} ${esc(c.unit)}</td></tr>`).join('')}
-</table>
-<p>${esc(c.notes)}</p>
-<script>window.onload=function(){window.print()}<\/script>
-</body></html>`);
-w.document.close();
-};
-
-$('search').oninput=()=>{
-let q=$('search').value.toLowerCase();
-document.querySelectorAll('#customerList .item').forEach(x=>{
-x.style.display=x.textContent.toLowerCase().includes(q)?'':'none';
-});
-};
-
-$('exportBtn').onclick=()=>{
-let data={
-app:'PUNJAB TAILOR',
-version:1,
-exportedAt:new Date().toISOString(),
-data:db
-};
-
-let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-let a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='punjab-tailor-backup.json';
-a.click();
-URL.revokeObjectURL(a.href);
-};
-
-$('importFile').onchange=async e=>{
-let f=e.target.files[0];
-if(!f)return;
-
-try{
-let x=JSON.parse(await f.text());
-if(!x.data||!Array.isArray(x.data.customers)||!Array.isArray(x.data.orders))throw Error();
-
-if(confirm('موجودہ ڈیٹا کی جگہ بیک اپ بحال ہوگا۔ جاری رکھیں؟')){
-db=x.data;
-save();
-alert('Backup کامیابی سے بحال ہوگیا');
-}
-}catch(err){
-alert('یہ درست PUNJAB TAILOR بیک اپ فائل نہیں ہے');
-}
-e.target.value='';
-};
-
-render();
-</script>
-</body>
-</html>
